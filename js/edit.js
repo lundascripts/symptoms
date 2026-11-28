@@ -6,6 +6,29 @@ let editSelectedMood = null;
 let editMedicationRows = [];
 let editMealRows = [];
 let editMealIngredients = [];
+let _editSnapshot = null;
+
+function _getEditSnapshot() {
+  if (_editEntryType === 'meal') {
+    return JSON.stringify({
+      rows: editMealRows.map(r => r.label),
+      name: document.getElementById('edit-meal-name-input')?.value.trim() || '',
+      notes: document.getElementById('edit-meal-notes')?.value.trim() || '',
+    });
+  } else if (_editEntryType === 'symptom') {
+    return JSON.stringify({
+      symptoms: editSymptomRows,
+      bristol: editSelectedBristol,
+      mood: editSelectedMood,
+      notes: document.getElementById('edit-symptom-notes')?.value.trim() || '',
+    });
+  } else {
+    return JSON.stringify({
+      meds: editMedicationRows,
+      notes: document.getElementById('edit-medication-notes')?.value.trim() || '',
+    });
+  }
+}
 
 function _parseFoodString(food) {
   if (!food) return [];
@@ -72,12 +95,26 @@ function openEditModal(id) {
     document.getElementById('edit-symptom-custom-input').value = '';
     document.getElementById('edit-screen-symptom').classList.add('open');
   }
+  setTimeout(() => { _editSnapshot = _getEditSnapshot(); }, 0);
 }
 
-function closeEditModal() {
+function _doCloseEditModal() {
   document.getElementById('edit-screen-meal').classList.remove('open');
   document.getElementById('edit-screen-symptom').classList.remove('open');
   document.getElementById('edit-screen-medication').classList.remove('open');
+  _editSnapshot = null;
+}
+
+function closeEditModal(force) {
+  if (!force && _editSnapshot !== null && _getEditSnapshot() !== _editSnapshot) {
+    showConfirm(
+      'Es gibt ungespeicherte Änderungen. Trotzdem schließen?',
+      'Schließen', 'Abbrechen',
+      () => _doCloseEditModal()
+    );
+    return;
+  }
+  _doCloseEditModal();
 }
 
 // ── Symptom edit ──
@@ -197,7 +234,7 @@ function saveEdit() {
   }
 
   saveEntries(entries);
-  closeEditModal();
+  closeEditModal(true);
   renderHistory();
   toast('Eintrag aktualisiert ✓');
   autoSync();
@@ -382,7 +419,7 @@ function addEditMealFavoriteChip(id) {
 function saveEditMealAsDish() {
   const name = document.getElementById('edit-meal-name-input').value.trim()
     || (editMealRows.length > 0 ? editMealRows[0].name : '');
-  closeEditModal();
+  closeEditModal(true);
   openDishModal();
   document.getElementById('dish-new-form').style.display = 'block';
   document.getElementById('dish-new-name').value = name;

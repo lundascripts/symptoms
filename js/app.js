@@ -93,6 +93,7 @@ function switchTab(tab) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
   document.getElementById('view-' + tab).classList.add('active');
+  document.querySelector('main')?.scrollTo(0, 0);
   const tabBtn = document.querySelector(`[data-tab="${tab}"]`);
   if (tabBtn) tabBtn.classList.add('active-' + tab);
   if (tab === 'meal')       { if (!document.getElementById('meal-dt').value) setNow('meal-dt'); renderMealFavoriteChips(); }
