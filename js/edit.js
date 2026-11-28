@@ -15,7 +15,7 @@ function _parseFoodString(food) {
     const m = line.match(/^(.+?)\s*\((.+)\)$/);
     if (m) {
       const name = m[1].trim();
-      const ingredients = m[2].split(',').map(s => ({ id: null, name: s.trim(), components: [] }));
+      const ingredients = m[2].split(', ').map(s => ({ id: null, name: s.trim(), components: [] }));
       return { name, ingredients, label: line };
     }
     return { name: line, ingredients: [], label: line };

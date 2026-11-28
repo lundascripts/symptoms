@@ -127,7 +127,10 @@ function symptomInputToMeal() {
   const name = input.value.trim();
   if (name) input.value = '';
   switchTab('meal');
-  if (name) addMealFreeRow(name);
+  if (name) {
+    document.getElementById('meal-food-input').value = name;
+    document.getElementById('meal-food-input').focus();
+  }
 }
 
 function saveSymptom() {
